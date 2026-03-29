@@ -1,0 +1,138 @@
+{
+  "income": [],
+  "expenses": [],
+  "savings": [],
+  "budgetPlan": {
+    "totalIncome": 0,
+    "portions": {
+      "gharKaKharcha": 30,
+      "khanaKhuraki": 20,
+      "transport": 10,
+      "education": 10,
+      "health": 10,
+      "extraKharcha": 10,
+      "savings": 10
+    }
+  },
+  "months": {
+    "2026-03": {
+      "key": "2026-03",
+      "income": [
+        {
+          "id": "4241f96d-ac2b-401d-a929-36cb94b7f48a",
+          "amount": 50000,
+          "source": "Salary",
+          "description": "March 2026",
+          "date": "2026-03-15T13:23:00.272Z",
+          "monthKey": "2026-03"
+        },
+        {
+          "id": "d5579995-40b2-4838-99fe-6e047b95b59a",
+          "amount": 30000,
+          "source": "Business",
+          "description": "Side Bussiness",
+          "date": "2026-03-15T13:24:08.338Z",
+          "monthKey": "2026-03"
+        },
+        {
+          "id": "f264c380-6935-4079-ae6a-7bde1e550cd5",
+          "amount": 7000,
+          "source": "Rent",
+          "description": "Dukan Keraya",
+          "date": "2026-03-15T13:24:32.770Z",
+          "monthKey": "2026-03"
+        },
+        {
+          "id": "7d87d702-c42d-48d5-afb9-b1065e2719be",
+          "amount": 15000,
+          "source": "Other",
+          "description": "Clinic",
+          "date": "2026-03-15T13:25:29.282Z",
+          "monthKey": "2026-03"
+        }
+      ],
+      "expenses": [
+        {
+          "id": "662409a8-7f88-438f-867b-c48c310be684",
+          "amount": 4100,
+          "category": "utilities",
+          "categoryLabel": "Bijli/Paani/Gas",
+          "categoryIcon": "💡",
+          "title": "Bijli/ pani/Gass",
+          "description": "",
+          "date": "2026-03-15T13:27:02.384Z",
+          "monthKey": "2026-03"
+        },
+        {
+          "id": "199f0c73-305a-40d0-ac68-0633c6b15abd",
+          "amount": 9000,
+          "category": "gharKaKharcha",
+          "categoryLabel": "Ghar Ka Kharcha",
+          "categoryIcon": "🏠",
+          "title": "Doodh",
+          "description": "Three Time Day milk ",
+          "date": "2026-03-15T13:29:12.579Z",
+          "monthKey": "2026-03"
+        },
+        {
+          "id": "5e767a25-eee1-48fe-9689-9106dbd64a2c",
+          "amount": 6000,
+          "category": "gharKaKharcha",
+          "categoryLabel": "Ghar Ka Kharcha",
+          "categoryIcon": "🏠",
+          "title": "Chai pati/ Cheeni",
+          "description": "Cheeni.pati",
+          "date": "2026-03-15T13:30:19.166Z",
+          "monthKey": "2026-03"
+        },
+        {
+          "id": "8cf4c1d0-a401-476e-b15b-2f053c5b4599",
+          "amount": 12000,
+          "category": "gharKaKharcha",
+          "categoryLabel": "Ghar Ka Kharcha",
+          "categoryIcon": "🏠",
+          "title": "Sabzi wagera",
+          "description": "",
+          "date": "2026-03-15T13:30:43.066Z",
+          "monthKey": "2026-03"
+        },
+        {
+          "id": "731245ef-9cd0-4f95-a935-397ec1ffebc6",
+          "amount": 6000,
+          "category": "gharKaKharcha",
+          "categoryLabel": "Ghar Ka Kharcha",
+          "categoryIcon": "🏠",
+          "title": "Fruits",
+          "description": "",
+          "date": "2026-03-15T13:31:46.195Z",
+          "monthKey": "2026-03"
+        },
+        {
+          "id": "9b97e5c2-6993-42b9-aef2-c2690ca646e7",
+          "amount": 3000,
+          "category": "transport",
+          "categoryLabel": "Transport",
+          "categoryIcon": "🚗",
+          "title": "Bike fuels",
+          "description": "",
+          "date": "2026-03-15T13:32:16.085Z",
+          "monthKey": "2026-03"
+        },
+        {
+          "id": "5a534684-092f-4b5a-8496-4cbb0f528854",
+          "amount": 8000,
+          "category": "shopping",
+          "categoryLabel": "Shopping",
+          "categoryIcon": "🛒",
+          "title": "Eid Shoppping",
+          "description": "",
+          "date": "2026-03-15T13:32:50.563Z",
+          "monthKey": "2026-03"
+        }
+      ],
+      "savings": [],
+      "totalIncome": 0,
+      "notes": ""
+    }
+  }
+}

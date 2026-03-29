@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ماہانہ بجٹ منیجر</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --green: #3fb950;
+    --red: #f85149;
+    --blue: #58a6ff;
+    --orange: #d29922;
+    --purple: #bc8cff;
+    --teal: #39d353;
+    --accent: #238636;
+    --accent2: #1f6feb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'JetBrains Mono', monospace; min-height: 100vh; }
+
+  /* TOP NAV */
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+  .topbar-logo { font-size: 18px; font-weight: 600; color: var(--green); letter-spacing: -0.5px; }
+  .topbar-logo span { color: var(--muted); font-weight: 400; }
+  .month-selector { display: flex; align-items: center; gap: 8px; }
+  .month-selector select { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 6px; font-family: inherit; font-size: 13px; }
+  .month-selector button { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit; }
+  .month-selector button:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* LAYOUT */
+  .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 56px); }
+
+  /* SIDEBAR */
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 16px 0; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; cursor: pointer; color: var(--muted); font-size: 13px; transition: all 0.15s; border-left: 2px solid transparent; }
+  .nav-item:hover { color: var(--text); background: var(--surface2); }
+  .nav-item.active { color: var(--green); border-left-color: var(--green); background: rgba(63,185,80,0.05); }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-section { padding: 8px 20px 4px; font-size: 10px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; margin-top: 8px; }
+
+  /* MAIN */
+  .main { padding: 24px; overflow-y: auto; }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* CARDS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .stat-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .stat-card .value { font-size: 24px; font-weight: 600; }
+  .stat-card .value.green { color: var(--green); }
+  .stat-card .value.red { color: var(--red); }
+  .stat-card .value.blue { color: var(--blue); }
+  .stat-card .value.purple { color: var(--purple); }
+  .stat-card .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* SECTIONS */
+  .section { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px; }
+  .section-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .section-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .section-body { padding: 20px; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12px; color: var(--muted); }
+  .form-group input, .form-group select, .form-group textarea {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 12px; border-radius: 6px; font-family: inherit; font-size: 13px;
+    transition: border-color 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--blue);
+  }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; transition: all 0.15s; }
+  .btn-primary { background: var(--accent); border-color: var(--green); color: #fff; }
+  .btn-primary:hover { background: #2ea043; }
+  .btn-blue { background: var(--accent2); border-color: var(--blue); color: #fff; }
+  .btn-blue:hover { background: #1a5fa8; }
+  .btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+  .btn-ghost:hover { border-color: var(--text); color: var(--text); }
+  .btn-danger { background: transparent; border-color: var(--red); color: var(--red); padding: 4px 8px; font-size: 11px; }
+  .btn-danger:hover { background: rgba(248,81,73,0.1); }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { text-align: left; padding: 10px 12px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+  .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--surface2); }
+
+  /* BADGE */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .badge-green { background: rgba(63,185,80,0.15); color: var(--green); }
+  .badge-red { background: rgba(248,81,73,0.15); color: var(--red); }
+  .badge-blue { background: rgba(88,166,255,0.15); color: var(--blue); }
+  .badge-purple { background: rgba(188,140,255,0.15); color: var(--purple); }
+  .badge-orange { background: rgba(210,153,34,0.15); color: var(--orange); }
+
+  /* PORTIONS BAR */
+  .portion-bar { margin-bottom: 16px; }
+  .portion-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .portion-label { font-size: 12px; color: var(--muted); width: 160px; flex-shrink: 0; }
+  .portion-track { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .portion-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+  .portion-pct { font-size: 12px; width: 40px; text-align: right; }
+  .portion-amount { font-size: 12px; color: var(--muted); width: 100px; text-align: right; }
+
+  /* PORTIONS EDITOR */
+  .portions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .portion-input-group { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .portion-input-group .icon { font-size: 20px; margin-bottom: 6px; }
+  .portion-input-group label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 6px; }
+  .portion-input-group input { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 100%; padding: 6px 10px; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 600; text-align: center; }
+  .portion-total-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface2); border-radius: 8px; margin-top: 12px; }
+  .portion-total-bar.ok { border: 1px solid var(--green); }
+  .portion-total-bar.bad { border: 1px solid var(--red); }
+
+  /* TOAST */
+  #toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface2); border: 1px solid var(--border); padding: 12px 20px; border-radius: 8px; font-size: 13px; z-index: 999; display: none; transition: all 0.3s; }
+  #toast.show { display: block; }
+  #toast.success { border-color: var(--green); color: var(--green); }
+  #toast.error { border-color: var(--red); color: var(--red); }
+
+  /* PROGRESS */
+  .progress-wrap { background: var(--surface2); border-radius: 4px; height: 8px; overflow: hidden; margin-top: 6px; }
+  .progress-bar { height: 100%; border-radius: 4px; transition: width 0.4s; }
+
+  /* EMPTY */
+  .empty-state { text-align: center; padding: 40px; color: var(--muted); }
+  .empty-state .icon { font-size: 32px; margin-bottom: 8px; }
+
+  .page-title { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+  .page-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+  @media(max-width:700px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: flex; overflow-x: auto; padding: 0; border-right: none; border-bottom: 1px solid var(--border); }
+    .nav-item { flex-direction: column; gap: 4px; padding: 10px 14px; border-left: none; border-bottom: 2px solid transparent; white-space: nowrap; font-size: 11px; }
+    .nav-item.active { border-bottom-color: var(--green); border-left: none; background: none; }
+    .nav-section { display: none; }
+    .main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">💰 Budget<span>Manager</span></div>
+  <div class="month-selector">
+    <span style="font-size:12px;color:var(--muted)">Mahina:</span>
+    <select id="monthSelect" onchange="changeMonth()"></select>
+    <button onclick="newMonth()">+ Naya Mahina</button>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">📊</span> Dashboard</div>
+    <div class="nav-item" onclick="showPage('plan')"><span class="nav-icon">🗓️</span> Budget Plan</div>
+    <div class="nav-section">Transactions</div>
+    <div class="nav-item" onclick="showPage('income')"><span class="nav-icon">💵</span> Income</div>
+    <div class="nav-item" onclick="showPage('expense')"><span class="nav-icon">🧾</span> Kharcha</div>
+    <div class="nav-item" onclick="showPage('saving')"><span class="nav-icon">🏦</span> Savings</div>
+    <div class="nav-section">Settings</div>
+    <div class="nav-item" onclick="showPage('portions')"><span class="nav-icon">⚙️</span> Portions</div>
+    <div class="nav-item" onclick="showPage('history')"><span class="nav-icon">📅</span> History</div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-title">📊 Dashboard</div>
+      <div class="page-sub" id="dashboardMonthLabel">Is mahine ka overview</div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="section">
+        <div class="section-header"><div class="section-title">💹 Category Breakdown</div></div>
+        <div class="section-body" id="categoryBreakdown"></div>
+      </div>
+      <div class="section">
+        <div class="section-header"><div class="section-title">📋 Budget vs Actual</div></div>
+        <div class="section-body" id="budgetVsActual"></div>
+      </div>
+    </div>
+
+    <!-- BUDGET PLAN -->
+    <div class="page" id="page-plan">
+      <div class="page-title">🗓️ Budget Plan</div>
+      <div class="page-sub">Is mahine ka poora budget plan dekhen</div>
+      <div id="planContent"></div>
+    </div>
+
+    <!-- INCOME -->
+    <div class="page" id="page-income">
+      <div class="page-title">💵 Income</div>
+      <div class="page-sub">Is mahine ki income add aur manage karen</div>
+      <div class="section">
+        <div class="section-header"><div class="section-title">➕ Income Add Karen</div></div>
+        <div class="section-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Zariya (Source)</label>
+              <select id="incomeSource">
+                <option value="Salary">💼 Salary / Tankhwa</option>
+                <option value="Business">🏪 Business</option>
+                <option value="Freelance">💻 Freelance</option>
+                <option value="Rent">🏠 Kiraya</option>
+                <option value="Investment">📈 Investment Return</option>
+                <option value="Other">📦 Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Amount (PKR)</label>
+              <input type="number" id="incomeAmount" placeholder="50000" min="0">
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <input type="text" id="incomeDesc" placeholder="March ki salary...">
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <button class="btn btn-primary" onclick="addIncome()">💵 Income Add Karen</button>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">📋 Income List</div>
+          <span id="incomeTotalBadge" class="badge badge-green">Total: 0</span>
+        </div>
+        <div class="section-body" id="incomeList"></div>
+      </div>
+    </div>
+
+    <!-- KHARCHA -->
+    <div class="page" id="page-expense">
+      <div class="page-title">🧾 Kharcha (Expenses)</div>
+      <div class="page-sub">Is mahine ka kharcha track karen</div>
+      <div class="section">
+        <div class="section-header"><div class="section-title">➕ Kharcha Add Karen</div></div>
+        <div class="section-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Kharche ka naam</label>
+              <input type="text" id="expenseTitle" placeholder="Bijli ka bill...">
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select id="expenseCategory">
+                <option value="gharKaKharcha">🏠 Ghar Ka Kharcha</option>
+                <option value="khanaKhuraki">🍽️ Khana & Khuraki</option>
+                <option value="transport">🚗 Transport</option>
+                <option value="education">📚 Education</option>
+                <option value="health">🏥 Health</option>
+                <option value="utilities">💡 Bijli/Paani/Gas</option>
+                <option value="shopping">🛒 Shopping</option>
+                <option value="entertainment">🎬 Entertainment</option>
+                <option value="extraKharcha">💸 Extra Kharcha</option>
+                <option value="other">📦 Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Amount (PKR)</label>
+              <input type="number" id="expenseAmount" placeholder="5000" min="0">
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <input type="text" id="expenseDesc" placeholder="Additional notes...">
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <button class="btn btn-primary" onclick="addExpense()">🧾 Kharcha Add Karen</button>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">📋 Kharcha List</div>
+          <span id="expenseTotalBadge" class="badge badge-red">Total: 0</span>
+        </div>
+        <div class="section-body" id="expenseList"></div>
+      </div>
+    </div>
+
+    <!-- SAVINGS -->
+    <div class="page" id="page-saving">
+      <div class="page-title">🏦 Savings</div>
+      <div class="page-sub">Is mahine ki savings track karen</div>
+      <div class="section">
+        <div class="section-header"><div class="section-title">➕ Saving Add Karen</div></div>
+        <div class="section-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Saving Type</label>
+              <select id="savingType">
+                <option value="emergency">🆘 Emergency Fund</option>
+                <option value="investment">📈 Investment</option>
+                <option value="goal">🎯 Goal Saving</option>
+                <option value="bank">🏦 Bank Deposit</option>
+                <option value="cash">💰 Cash Saving</option>
+                <option value="other">💼 Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Amount (PKR)</label>
+              <input type="number" id="savingAmount" placeholder="10000" min="0">
+            </div>
+            <div class="form-group">
+              <label>Goal / Maqsad</label>
+              <input type="text" id="savingGoal" placeholder="Naya phone, Emergency...">
+            </div>
+            <div class="form-group">
+              <label>Notes</label>
+              <input type="text" id="savingDesc" placeholder="Additional notes...">
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <button class="btn btn-primary" onclick="addSaving()">🏦 Saving Add Karen</button>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">📋 Savings List</div>
+          <span id="savingTotalBadge" class="badge badge-blue">Total: 0</span>
+        </div>
+        <div class="section-body" id="savingList"></div>
+      </div>
+    </div>
+
+    <!-- PORTIONS -->
+    <div class="page" id="page-portions">
+      <div class="page-title">⚙️ Budget Portions</div>
+      <div class="page-sub">Apni income ka kitna % kahan jayega — yahan set karen</div>
+      <div class="section">
+        <div class="section-header"><div class="section-title">📊 Portions Set Karen (Total = 100%)</div></div>
+        <div class="section-body">
+          <div class="portions-grid" id="portionsGrid"></div>
+          <div class="portion-total-bar" id="portionTotalBar">
+            <span style="font-size:13px">Total:</span>
+            <span style="font-size:18px;font-weight:600" id="portionTotal">0%</span>
+            <span style="font-size:12px;color:var(--muted)" id="portionTotalMsg"></span>
+          </div>
+          <div style="margin-top:12px">
+            <button class="btn btn-blue" onclick="savePortions()">💾 Portions Save Karen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page" id="page-history">
+      <div class="page-title">📅 Monthly History</div>
+      <div class="page-sub">Sabhi mahino ka summary</div>
+      <div class="section">
+        <div class="section-header"><div class="section-title">📋 All Months</div></div>
+        <div class="section-body" id="historyContent"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const MONTHS_URDU = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+let currentMonth = '';
+
+function getCurrentMonth() {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;
+}
+
+function formatPKR(n) {
+  return 'Rs. ' + Math.round(n).toLocaleString('en-PK');
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return `${d.getDate()} ${MONTHS_URDU[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  setTimeout(() => t.className = '', 3000);
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if(n.textContent.toLowerCase().includes(name === 'dashboard' ? 'dashboard' : name === 'plan' ? 'budget plan' : name === 'income' ? 'income' : name === 'expense' ? 'kharcha' : name === 'saving' ? 'saving' : name === 'portions' ? 'portions' : 'history')) {
+      n.classList.add('active');
+    }
+  });
+  if(name === 'dashboard') loadDashboard();
+  if(name === 'plan') loadPlan();
+  if(name === 'income') loadIncome();
+  if(name === 'expense') loadExpense();
+  if(name === 'saving') loadSaving();
+  if(name === 'portions') loadPortions();
+  if(name === 'history') loadHistory();
+}
+
+// Month selector
+function initMonthSelector() {
+  const sel = document.getElementById('monthSelect');
+  sel.innerHTML = '';
+  const now = new Date();
+  for(let i = 0; i < 12; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const label = `${MONTHS_URDU[d.getMonth()]} ${d.getFullYear()}`;
+    const opt = document.createElement('option');
+    opt.value = key; opt.textContent = label;
+    if(i === 0) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  currentMonth = sel.value;
+}
+
+function changeMonth() {
+  currentMonth = document.getElementById('monthSelect').value;
+  const active = document.querySelector('.page.active');
+  if(active) showPage(active.id.replace('page-',''));
+}
+
+function newMonth() {
+  const key = getCurrentMonth();
+  currentMonth = key;
+  document.getElementById('monthSelect').value = key;
+  toast('Naya mahina shuru! ✅');
+  loadDashboard();
+}
+
+// DASHBOARD
+async function loadDashboard() {
+  const r = await fetch(`/api/budget/plan?month=${currentMonth}`);
+  const d = await r.json();
+  const parts = currentMonth.split('-');
+  document.getElementById('dashboardMonthLabel').textContent = `${MONTHS_URDU[parseInt(parts[1])-1]} ${parts[0]} — Overview`;
+
+  const remaining = d.totalIncome - d.totalExpenses - d.totalSavings;
+  const usedPct = d.totalIncome > 0 ? Math.round(((d.totalExpenses + d.totalSavings) / d.totalIncome) * 100) : 0;
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card">
+      <div class="label">💵 Total Income</div>
+      <div class="value green">${formatPKR(d.totalIncome)}</div>
+      <div class="sub">${(d.monthData?.income?.length||0)} zariye</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">🧾 Total Kharcha</div>
+      <div class="value red">${formatPKR(d.totalExpenses)}</div>
+      <div class="sub">${(d.monthData?.expenses?.length||0)} items</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">🏦 Total Savings</div>
+      <div class="value blue">${formatPKR(d.totalSavings)}</div>
+      <div class="sub">${(d.monthData?.savings?.length||0)} entries</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">💰 Bacha Paisa</div>
+      <div class="value ${remaining >= 0 ? 'green':'red'}">${formatPKR(remaining)}</div>
+      <div class="sub">${usedPct}% use hua</div>
+    </div>
+  `;
+
+  // Category breakdown
+  const cats = [
+    {key:'gharKaKharcha',l:'Ghar Ka Kharcha',c:'#e67e22'},
+    {key:'khanaKhuraki',l:'Khana & Khuraki',c:'#27ae60'},
+    {key:'transport',l:'Transport',c:'#2980b9'},
+    {key:'education',l:'Education',c:'#8e44ad'},
+    {key:'health',l:'Health',c:'#e74c3c'},
+    {key:'utilities',l:'Bijli/Paani/Gas',c:'#f39c12'},
+    {key:'shopping',l:'Shopping',c:'#1abc9c'},
+    {key:'entertainment',l:'Entertainment',c:'#e91e63'},
+    {key:'extraKharcha',l:'Extra Kharcha',c:'#95a5a6'},
+    {key:'other',l:'Other',c:'#7f8c8d'}
+  ];
+  const ct = d.categoryTotals || {};
+  const maxCat = Math.max(...Object.values(ct), 1);
+  let catHtml = '<div>';
+  cats.forEach(cat => {
+    const amt = ct[cat.key] || 0;
+    if(amt === 0) return;
+    const pct = Math.round((amt/maxCat)*100);
+    catHtml += `
+      <div class="portion-row">
+        <div class="portion-label" style="color:var(--text);font-size:13px">${cat.l}</div>
+        <div class="portion-track"><div class="portion-fill" style="width:${pct}%;background:${cat.c}"></div></div>
+        <div class="portion-amount" style="color:var(--text);font-size:13px">${formatPKR(amt)}</div>
+      </div>`;
+  });
+  catHtml += '</div>';
+  document.getElementById('categoryBreakdown').innerHTML = catHtml || '<div class="empty-state"><div class="icon">📊</div>Abhi koi kharcha nahi</div>';
+
+  // Budget vs actual
+  const portions = d.portions || {};
+  const portionAmounts = d.portionAmounts || {};
+  const portionKeys = {gharKaKharcha:'Ghar Ka Kharcha',khanaKhuraki:'Khana & Khuraki',transport:'Transport',education:'Education',health:'Health',extraKharcha:'Extra Kharcha',savings:'Savings'};
+  let bvaHtml = '';
+  Object.entries(portionKeys).forEach(([key, label]) => {
+    const budget = portionAmounts[key] || 0;
+    const actual = key === 'savings' ? d.totalSavings : (ct[key] || 0);
+    const overpct = budget > 0 ? Math.min(Math.round((actual/budget)*100), 100) : 0;
+    const over = actual > budget && budget > 0;
+    bvaHtml += `
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span>${label}</span>
+          <span style="color:${over?'var(--red)':'var(--muted)'}">
+            ${formatPKR(actual)} / ${formatPKR(budget)} ${over?'⚠️ Over budget':''}
+          </span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" style="width:${overpct}%;background:${over?'var(--red)':'var(--green)'}"></div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('budgetVsActual').innerHTML = bvaHtml || '<div class="empty-state"><div class="icon">📋</div>Pehle income set karen portions ke liye</div>';
+}
+
+// PLAN
+async function loadPlan() {
+  const r = await fetch(`/api/budget/plan?month=${currentMonth}`);
+  const d = await r.json();
+  const parts = currentMonth.split('-');
+
+  document.getElementById('planContent').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="label">Mahina</div><div class="value blue" style="font-size:16px">${MONTHS_URDU[parseInt(parts[1])-1]} ${parts[0]}</div></div>
+      <div class="stat-card"><div class="label">Total Income</div><div class="value green">${formatPKR(d.totalIncome)}</div></div>
+      <div class="stat-card"><div class="label">Total Kharcha</div><div class="value red">${formatPKR(d.totalExpenses)}</div></div>
+      <div class="stat-card"><div class="label">Savings</div><div class="value blue">${formatPKR(d.totalSavings)}</div></div>
+    </div>
+    <div class="section">
+      <div class="section-header"><div class="section-title">📊 Planned Portions (Income: ${formatPKR(d.totalIncome)})</div></div>
+      <div class="section-body">
+        ${buildPortionBars(d.portions, d.portionAmounts)}
+      </div>
+    </div>
+  `;
+}
+
+function buildPortionBars(portions, amounts) {
+  if(!portions) return '';
+  const labels = {gharKaKharcha:'🏠 Ghar Ka Kharcha',khanaKhuraki:'🍽️ Khana & Khuraki',transport:'🚗 Transport',education:'📚 Education',health:'🏥 Health',extraKharcha:'💸 Extra Kharcha',savings:'🏦 Savings'};
+  const colors = ['#e67e22','#27ae60','#2980b9','#8e44ad','#e74c3c','#95a5a6','#f39c12'];
+  let html = '';
+  let i=0;
+  Object.entries(portions).forEach(([key, pct]) => {
+    html += `<div class="portion-row">
+      <div class="portion-label">${labels[key]||key}</div>
+      <div class="portion-track"><div class="portion-fill" style="width:${pct}%;background:${colors[i%colors.length]}"></div></div>
+      <div class="portion-pct" style="color:${colors[i%colors.length]}">${pct}%</div>
+      <div class="portion-amount">${formatPKR(amounts?.[key]||0)}</div>
+    </div>`;
+    i++;
+  });
+  return html;
+}
+
+// INCOME
+async function loadIncome() {
+  const r = await fetch(`/api/income?month=${currentMonth}`);
+  const d = await r.json();
+  const total = d.income.reduce((s,i)=>s+i.amount,0);
+  document.getElementById('incomeTotalBadge').textContent = `Total: ${formatPKR(total)}`;
+
+  if(!d.income.length) {
+    document.getElementById('incomeList').innerHTML = '<div class="empty-state"><div class="icon">💵</div><p>Abhi koi income nahi. Upar se add karen.</p></div>';
+    return;
+  }
+  let html = '<table class="data-table"><thead><tr><th>Zariya</th><th>Amount</th><th>Description</th><th>Tarikh</th><th></th></tr></thead><tbody>';
+  d.income.forEach(i => {
+    html += `<tr>
+      <td><span class="badge badge-green">${i.source}</span></td>
+      <td style="color:var(--green);font-weight:600">${formatPKR(i.amount)}</td>
+      <td style="color:var(--muted)">${i.description||'-'}</td>
+      <td style="color:var(--muted);font-size:12px">${formatDate(i.date)}</td>
+      <td><button class="btn btn-danger" onclick="deleteIncome('${i.id}')">🗑️ Delete</button></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('incomeList').innerHTML = html;
+}
+
+async function addIncome() {
+  const source = document.getElementById('incomeSource').value;
+  const amount = document.getElementById('incomeAmount').value;
+  const description = document.getElementById('incomeDesc').value;
+  if(!amount) { toast('Amount daalen!','error'); return; }
+  const r = await fetch('/api/income', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({source,amount,description,month:currentMonth}) });
+  const d = await r.json();
+  toast(d.message, d.success?'success':'error');
+  if(d.success) { document.getElementById('incomeAmount').value=''; document.getElementById('incomeDesc').value=''; loadIncome(); }
+}
+
+async function deleteIncome(id) {
+  const r = await fetch(`/api/income/${id}?month=${currentMonth}`, {method:'DELETE'});
+  const d = await r.json();
+  toast(d.message, d.success?'success':'error');
+  if(d.success) loadIncome();
+}
+
+// EXPENSE
+async function loadExpense() {
+  const r = await fetch(`/api/expense?month=${currentMonth}`);
+  const d = await r.json();
+  const total = d.expenses.reduce((s,e)=>s+e.amount,0);
+  document.getElementById('expenseTotalBadge').textContent = `Total: ${formatPKR(total)}`;
+
+  if(!d.expenses.length) {
+    document.getElementById('expenseList').innerHTML = '<div class="empty-state"><div class="icon">🧾</div><p>Abhi koi kharcha nahi.</p></div>';
+    return;
+  }
+  let html = '<table class="data-table"><thead><tr><th>Naam</th><th>Category</th><th>Amount</th><th>Notes</th><th>Tarikh</th><th></th></tr></thead><tbody>';
+  d.expenses.forEach(e => {
+    html += `<tr>
+      <td style="font-weight:500">${e.title}</td>
+      <td><span class="badge badge-orange">${e.categoryIcon} ${e.categoryLabel}</span></td>
+      <td style="color:var(--red);font-weight:600">${formatPKR(e.amount)}</td>
+      <td style="color:var(--muted);font-size:12px">${e.description||'-'}</td>
+      <td style="color:var(--muted);font-size:12px">${formatDate(e.date)}</td>
+      <td><button class="btn btn-danger" onclick="deleteExpense('${e.id}')">🗑️ Delete</button></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('expenseList').innerHTML = html;
+}
+
+async function addExpense() {
+  const title = document.getElementById('expenseTitle').value;
+  const category = document.getElementById('expenseCategory').value;
+  const amount = document.getElementById('expenseAmount').value;
+  const description = document.getElementById('expenseDesc').value;
+  if(!title||!amount) { toast('Title aur amount zaroori hai!','error'); return; }
+  const r = await fetch('/api/expense', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({title,category,amount,description,month:currentMonth})});
+  const d = await r.json();
+  toast(d.message, d.success?'success':'error');
+  if(d.success) { document.getElementById('expenseTitle').value=''; document.getElementById('expenseAmount').value=''; document.getElementById('expenseDesc').value=''; loadExpense(); }
+}
+
+async function deleteExpense(id) {
+  const r = await fetch(`/api/expense/${id}?month=${currentMonth}`, {method:'DELETE'});
+  const d = await r.json();
+  toast(d.message, d.success?'success':'error');
+  if(d.success) loadExpense();
+}
+
+// SAVINGS
+async function loadSaving() {
+  const r = await fetch(`/api/saving?month=${currentMonth}`);
+  const d = await r.json();
+  const total = d.savings.reduce((s,sv)=>s+sv.amount,0);
+  document.getElementById('savingTotalBadge').textContent = `Total: ${formatPKR(total)}`;
+
+  if(!d.savings.length) {
+    document.getElementById('savingList').innerHTML = '<div class="empty-state"><div class="icon">🏦</div><p>Abhi koi saving nahi.</p></div>';
+    return;
+  }
+  let html = '<table class="data-table"><thead><tr><th>Type</th><th>Amount</th><th>Maqsad</th><th>Notes</th><th>Tarikh</th><th></th></tr></thead><tbody>';
+  d.savings.forEach(s => {
+    html += `<tr>
+      <td><span class="badge badge-blue">${s.typeIcon} ${s.typeLabel}</span></td>
+      <td style="color:var(--blue);font-weight:600">${formatPKR(s.amount)}</td>
+      <td style="color:var(--muted)">${s.goal||'-'}</td>
+      <td style="color:var(--muted);font-size:12px">${s.description||'-'}</td>
+      <td style="color:var(--muted);font-size:12px">${formatDate(s.date)}</td>
+      <td><button class="btn btn-danger" onclick="deleteSaving('${s.id}')">🗑️ Delete</button></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('savingList').innerHTML = html;
+}
+
+async function addSaving() {
+  const type = document.getElementById('savingType').value;
+  const amount = document.getElementById('savingAmount').value;
+  const goal = document.getElementById('savingGoal').value;
+  const description = document.getElementById('savingDesc').value;
+  if(!amount) { toast('Amount daalen!','error'); return; }
+  const r = await fetch('/api/saving', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type,amount,goal,description,month:currentMonth})});
+  const d = await r.json();
+  toast(d.message, d.success?'success':'error');
+  if(d.success) { document.getElementById('savingAmount').value=''; document.getElementById('savingGoal').value=''; loadSaving(); }
+}
+
+async function deleteSaving(id) {
+  const r = await fetch(`/api/saving/${id}?month=${currentMonth}`, {method:'DELETE'});
+  const d = await r.json();
+  toast(d.message, d.success?'success':'error');
+  if(d.success) loadSaving();
+}
+
+// PORTIONS
+const PORTION_DEFS = [
+  {key:'gharKaKharcha',label:'Ghar Ka Kharcha',icon:'🏠'},
+  {key:'khanaKhuraki',label:'Khana & Khuraki',icon:'🍽️'},
+  {key:'transport',label:'Transport',icon:'🚗'},
+  {key:'education',label:'Education',icon:'📚'},
+  {key:'health',label:'Health',icon:'🏥'},
+  {key:'extraKharcha',label:'Extra Kharcha',icon:'💸'},
+  {key:'savings',label:'Savings',icon:'🏦'}
+];
+
+async function loadPortions() {
+  const r = await fetch(`/api/budget/plan?month=${currentMonth}`);
+  const d = await r.json();
+  const portions = d.portions || {};
+  let html = '';
+  PORTION_DEFS.forEach(p => {
+    html += `
+      <div class="portion-input-group">
+        <div class="icon">${p.icon}</div>
+        <label>${p.label}</label>
+        <input type="number" id="portion_${p.key}" value="${portions[p.key]||0}" min="0" max="100" step="1" onchange="updatePortionTotal()">
+      </div>`;
+  });
+  document.getElementById('portionsGrid').innerHTML = html;
+  updatePortionTotal();
+}
+
+function updatePortionTotal() {
+  let total = 0;
+  PORTION_DEFS.forEach(p => {
+    total += parseFloat(document.getElementById('portion_'+p.key)?.value||0);
+  });
+  total = Math.round(total*10)/10;
+  document.getElementById('portionTotal').textContent = total + '%';
+  const bar = document.getElementById('portionTotalBar');
+  const msg = document.getElementById('portionTotalMsg');
+  if(Math.abs(total-100) < 0.1) {
+    bar.className='portion-total-bar ok';
+    msg.textContent = '✅ Bilkul theek!';
+  } else if(total < 100) {
+    bar.className='portion-total-bar bad';
+    msg.textContent = `⚠️ ${(100-total).toFixed(1)}% bacha hai`;
+  } else {
+    bar.className='portion-total-bar bad';
+    msg.textContent = `❌ ${(total-100).toFixed(1)}% zyada hai`;
+  }
+}
+
+async function savePortions() {
+  const portions = {};
+  PORTION_DEFS.forEach(p => {
+    portions[p.key] = parseFloat(document.getElementById('portion_'+p.key)?.value||0);
+  });
+  const r = await fetch('/api/budget/portions', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({portions})});
+  const d = await r.json();
+  toast(d.message, d.success?'success':'error');
+}
+
+// HISTORY
+async function loadHistory() {
+  const r = await fetch('/api/budget/months');
+  const d = await r.json();
+  if(!d.months.length) {
+    document.getElementById('historyContent').innerHTML = '<div class="empty-state"><div class="icon">📅</div><p>Abhi koi history nahi</p></div>';
+    return;
+  }
+  let html = '<table class="data-table"><thead><tr><th>Mahina</th><th>Income</th><th>Kharcha</th><th>Savings</th><th>Balance</th></tr></thead><tbody>';
+  d.months.forEach(m => {
+    const parts = m.key.split('-');
+    const label = `${MONTHS_URDU[parseInt(parts[1])-1]} ${parts[0]}`;
+    html += `<tr>
+      <td style="font-weight:500">${label}</td>
+      <td style="color:var(--green)">${formatPKR(m.totalIncome)}</td>
+      <td style="color:var(--red)">${formatPKR(m.totalExpenses)}</td>
+      <td style="color:var(--blue)">${formatPKR(m.totalSavings)}</td>
+      <td style="color:${m.balance>=0?'var(--green)':'var(--red)'};font-weight:600">${formatPKR(m.balance)}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('historyContent').innerHTML = html;
+}
+
+// NAV click fix
+document.querySelectorAll('.nav-item').forEach((item, idx) => {
+  const pages = ['dashboard','plan','income','expense','saving','portions','history'];
+  const pageMap = {
+    'dashboard':0,'budget plan':1,'income':2,'kharcha':3,'savings':4,'portions':5,'history':6
+  };
+  item.addEventListener('click', function() {
+    const txt = this.textContent.trim().toLowerCase();
+    for(const [k,v] of Object.entries(pageMap)) {
+      if(txt.includes(k)) { showPage(pages[v]); return; }
+    }
+  });
+});
+
+// Init
+initMonthSelector();
+currentMonth = document.getElementById('monthSelect').value;
+loadDashboard();
+</script>
+</body>
+</html>
